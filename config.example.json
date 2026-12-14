@@ -1,0 +1,45 @@
+{
+  "location": "Memphis, TN",
+  "longitude": -90.049,
+  "latitude": 35.14953,
+  "timezone": "America/Chicago",
+  "stations": {
+    "KMEM": "Memphis Intl",
+    "KNQA": "Millington"
+  },
+  "cities": [
+    [
+      "Millington",
+      -89.89731,
+      35.34147,
+      7,
+      -5
+    ],
+    [
+      "Southaven",
+      -90.01259,
+      34.98898,
+      7,
+      10
+    ],
+    [
+      "West Memphis",
+      -90.1845,
+      35.1465,
+      -7,
+      8
+    ],
+    [
+      "Covington",
+      -89.6485,
+      35.56592,
+      7,
+      -5
+    ]
+  ],
+  "quotes": [
+    "Every five minutes, a new view of the sky.",
+    "Watch the timestamps to see the storm move."
+  ],
+  "signature": "ROOK WX"
+}

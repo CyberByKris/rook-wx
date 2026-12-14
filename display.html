@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="WeatherWatch">
+<title>ROOK WeatherWatch</title>
+<style>
+body { margin: 8px; background: #06120c; color: #fff; text-align: center; font: bold 16px monospace; }
+h1 { font-size: 20px; margin: 6px 0; }
+canvas { display: block; margin: 6px auto; width: 90vw; max-width: 500px; }
+button { font: inherit; background: #103d29; color: #fff; border: 1px solid #49906a; border-radius: 6px; padding: 10px; margin: 3px; }
+p { margin: 5px 0; }
+@media (max-height: 620px) {
+  canvas { max-width: 72vh; }
+}
+.display { position: relative; margin: 6px auto; }
+.display canvas { margin: 0 auto; }
+.rail { position: absolute; left: 50%; margin-left: 267px; top: 0;
+  width: 186px; text-align: left; font: bold 14px Arial, sans-serif; }
+.brand { font: bold 22px/64px Arial, sans-serif; white-space: nowrap; margin-bottom: 8px; }
+.brand img { vertical-align: middle; margin-right: 8px; }
+.brand span { color: #67ff96; }
+#legend h2 { margin: 0 0 8px; font-size: 16px; }
+#legend ul { list-style: none; padding: 0; margin: 0; }
+#legend li { line-height: 21px; white-space: nowrap; }
+#legend i { display: inline-block; width: 30px; height: 18px; vertical-align: middle; border-radius: 2px; }
+#legend b { display: inline-block; width: 35px; text-align: center; font: bold 16px monospace; }
+#legend small { display: block; margin-top: 7px; color: #b9d9c5; font: 13px/16px Arial, sans-serif; }
+@media (max-width: 939px), (max-height: 620px) {
+  .rail { text-align: center; position: static; margin: 10px auto; width: 96%; max-width: 600px; }
+  #legend ul { text-align: left; -webkit-column-count: 2; column-count: 2; }
+  #legend li { -webkit-column-break-inside: avoid; break-inside: avoid; }
+  #legend h2, #legend small { text-align: center; }
+}
+.personal { position: absolute; right: 50%; margin-right: 267px; top: 8px;
+ width: 190px; text-align: center; font: 14px Arial, sans-serif; }
+.signature { color: #e3ecf6; font: bold 27px/34px Arial, sans-serif; letter-spacing: -1px; }
+.signature span { color: #78caff; }
+.origin { font: italic 15px/20px Georgia, serif; color: #c8dadd; }
+.conditions { margin: 17px 0 12px; padding: 13px 0; border-top: 1px solid #28513e; border-bottom: 1px solid #28513e; }
+#clock { font: bold 21px/26px monospace; }
+#temp { font: bold 46px/56px Arial, sans-serif; }
+#station { color: #c8dadd; font-size: 13px; line-height: 18px; }
+.bolt { color: #ffcc55; font-size: 23px; }
+#quote { margin: 8px auto; font: italic 18px/23px Georgia, serif; }
+.author { color: #fff; font: bold 17px/22px Georgia, serif; }
+@media (max-width: 939px), (max-height: 620px) {
+ .personal { position: static; margin: 12px auto; width: 90%; max-width: 460px; }
+}
+</style>
+<h1>ROOK WeatherWatch · __LOCATION__</h1>
+<div class="display">
+<canvas id="scope" width="500" height="500"></canvas>
+<aside class="personal" aria-label="Local time and dedication">
+<div class="signature">Cyber<span>ByKris</span></div>
+<p class="origin">Community Edition</p>
+<div class="conditions">
+<div id="clock">Local time</div>
+<div id="temp">—°F</div>
+<div id="station">Loading station…</div>
+</div>
+<div class="bolt">⚡</div>
+<blockquote id="quote"></blockquote>
+<div class="author">__SIGNATURE__</div>
+</aside>
+<div class="rail">
+<div class="brand"><img alt="" width="62" height="62" src="data:image/png;base64,__LOGO__">ROOK <span>WX</span></div>
+<aside id="legend" aria-label="Radar color legend">
+<h2>Reflectivity · dBZ</h2>
+<ul>
+  <li><i style="background:#05eaf0"></i><b>75</b>Extreme</li>
+  <li><i style="background:#a400f7"></i><b>70</b></li>
+  <li><i style="background:#f960fa"></i><b>65</b></li>
+  <li><i style="background:#ffeaff"></i><b>60</b>Very strong</li>
+  <li><i style="background:#aa0000"></i><b>55</b></li>
+  <li><i style="background:#f80000"></i><b>50</b>Intense</li>
+  <li><i style="background:#ffac00"></i><b>45</b></li>
+  <li><i style="background:#ffe200"></i><b>40</b>Heavy</li>
+  <li><i style="background:#327308"></i><b>35</b></li>
+  <li><i style="background:#0b840e"></i><b>30</b>Moderate</li>
+  <li><i style="background:#0eb314"></i><b>25</b></li>
+  <li><i style="background:#43d67e"></i><b>20</b>Light</li>
+  <li><i style="background:#60b4d4"></i><b>15</b></li>
+  <li><i style="background:#4568a6"></i><b>10</b>Very light</li>
+  <li><i style="background:#6376a8"></i><b>5</b></li>
+  <li><i style="background:#9098b4"></i><b>0</b>Weak</li>
+</ul>
+<small>Rain intensity is approximate.<br>Strong echoes can include hail.</small>
+</aside>
+</div>
+</div>
+<button id="sweep">Hide sweep</button>
+<button id="loop">Live view</button>
+<button id="range">Range: 50 mi</button>
+<button id="legendToggle" aria-controls="legend" aria-expanded="true">Hide legend</button>
+<p id="status" role="status">Loading radar…</p>
+<p>NEXRAD reflectivity · Iowa Environmental Mesonet</p>
+<script>
+var quotes = __QUOTES__;
+var quoteIndex = 0;
+function rotateQuote() {
+  document.getElementById('quote').textContent = '“' + quotes[quoteIndex] + '”';
+  quoteIndex = (quoteIndex + 1) % quotes.length;
+}
+if (quotes.length) {
+  rotateQuote();
+  setInterval(rotateQuote, 60000);
+}
+function updatePanel(panel) {
+  document.getElementById('clock').textContent = panel ? panel.clock : 'Offline';
+  document.getElementById('temp').textContent =
+    (panel && panel.degrees !== null ? panel.degrees : '—') + '°F';
+  document.getElementById('station').textContent =
+    panel ? panel.reading : 'Offline';
+}
+var ctx = document.getElementById('scope').getContext('2d');
+var statusLine = document.getElementById('status');
+var cityMarkers = __CITY_MARKERS__;
+var legend = document.getElementById('legend');
+var legendButton = document.getElementById('legendToggle');
+function setLegend(visible) {
+  legend.style.display = visible ? 'block' : 'none';
+  legendButton.textContent = visible ? 'Hide legend' : 'Show legend';
+  legendButton.setAttribute('aria-expanded', visible ? 'true' : 'false');
+}
+try { setLegend(localStorage.getItem('weatherwatch.legend') !== 'off'); }
+catch (error) { setLegend(true); }
+legendButton.onclick = function () {
+  var visible = legend.style.display === 'none';
+  setLegend(visible);
+  try { localStorage.setItem('weatherwatch.legend', visible ? 'on' : 'off'); }
+  catch (error) { /* The toggle also works when storage is disabled. */ }
+};
+var sweepTimer = null;
+var range = 50, angle = 0, image = null, generation = 0;
+document.getElementById('sweep').onclick = function () {
+  if (sweepTimer === null) {
+    sweepTimer = setInterval(draw, 50);
+    this.textContent = 'Hide sweep';
+  } else {
+    clearInterval(sweepTimer);
+    sweepTimer = null;
+    this.textContent = 'Show sweep';
+  }
+  draw();
+};
+document.getElementById('range').onclick = function () {
+  range = range === 50 ? 100 : 50;
+  this.textContent = 'Range: ' + range + ' mi';
+  image = null;
+  frames = [];
+  cache = {};
+  current = null;
+  resetPlayback();
+  statusLine.textContent = 'Loading range…';
+  refresh();
+  draw();
+};
+function draw() {
+  ctx.clearRect(0, 0, 500, 500);
+  ctx.beginPath();
+  ctx.arc(250, 250, 248, 0, Math.PI * 2);
+  ctx.save();
+  ctx.clip();
+  if (image) ctx.drawImage(image, 0, 0);
+  ctx.restore();
+  ctx.strokeStyle = '#49906a';
+  for (var i = 1; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.arc(250, 250, 62 * i, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText('N', 246, 19);
+  if (sweepTimer !== null) {
+    angle += 0.045;
+    ctx.strokeStyle = '#9fffc3';
+    ctx.beginPath();
+    ctx.moveTo(250, 250);
+    ctx.lineTo(250 + 247 * Math.cos(angle), 250 + 247 * Math.sin(angle));
+    ctx.stroke();
+  }
+  drawCities();
+}
+function drawCities() {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#06120c';
+  var cities = cityMarkers[range];
+  for (var i = 0; i < cities.length; i++) {
+    var marker = cities[i];
+    var x = marker[1], y = marker[2], center = i === 0;
+    ctx.fillStyle = center ? '#adffd0' : '#f4faff';
+    ctx.font = 'bold 14px Arial, sans-serif';
+    ctx.textAlign = marker[3] < 0 ? 'right' : 'left';
+    ctx.fillRect(x - 2, y - 2, 4, 4);
+    ctx.fillStyle = '#fff';
+    ctx.strokeText(marker[0], x + marker[3], y + marker[4]);
+    ctx.fillText(marker[0], x + marker[3], y + marker[4]);
+  }
+  ctx.restore();
+}
+var frames = [], cache = {}, current = null, looping = true;
+var playback = null, warning = '', imageError = '', loadId = 0;
+var loopButton = document.getElementById('loop');
+function resetPlayback() {
+  clearTimeout(playback);
+  loadId++;
+}
+function describe() {
+  var mode = looping ? 'Loop' : 'Latest';
+  if (looping && frames.length < 2) mode = 'Building loop';
+  statusLine.textContent = (current ? mode + ' · ' + current.time : 'Loading radar…') + warning + imageError;
+}
+function showFrame(index) {
+  resetPlayback();
+  if (!frames.length) { describe(); return; }
+  var ticket = loadId, frame = frames[index], version = frame.version;
+  function display(next) {
+    if (ticket !== loadId) return;
+    cache[version] = next;
+    current = frame;
+    image = next;
+    imageError = '';
+    draw();
+    describe();
+    if (looping && frames.length > 1) {
+      var last = index === frames.length - 1;
+      playback = setTimeout(function () { showFrame(last ? 0 : index + 1); }, last ? 1800 : 650);
+    }
+  }
+  if (cache[version]) { display(cache[version]); return; }
+  var next = new Image();
+  next.onload = function () { display(next); };
+  next.onerror = function () {
+    if (ticket !== loadId) return;
+    imageError = ' · Frame unavailable';
+    describe();
+    playback = setTimeout(function () {
+      showFrame(looping ? (index + 1) % frames.length : frames.length - 1);
+    }, 3000);
+  };
+  next.src = '/frames/' + version + '/' + range + '.png';
+}
+loopButton.onclick = function () {
+  looping = !looping;
+  this.textContent = looping ? 'Live view' : 'Play loop';
+  showFrame(looping ? 0 : frames.length - 1);
+};
+function refresh() {
+  var ticket = ++generation;
+  var request = new XMLHttpRequest();
+  request.open('GET', '/status?v=' + Date.now(), true);
+  request.timeout = 5000;
+  request.onerror = request.ontimeout = function () {
+    if (ticket !== generation) return;
+    updatePanel(null);
+    warning = ' · OFFLINE — cached images';
+    describe();
+  };
+  request.onload = function () {
+    if (ticket !== generation) return;
+    if (request.status !== 200) { request.onerror(); return; }
+    var state = JSON.parse(request.responseText);
+    updatePanel(state.panel);
+    warning = state.stale ? ' · STALE' : (state.error ? ' · Feed retrying' : '');
+    if (!state.frames.length) {
+      warning = ' · Waiting for feed';
+      describe();
+      return;
+    }
+    if (JSON.stringify(frames) === JSON.stringify(state.frames) && current) {
+      describe();
+      return;
+    }
+    frames = state.frames;
+    var kept = {};
+    for (var i = 0; i < frames.length; i++) {
+      var id = frames[i].version;
+      if (cache[id]) kept[id] = cache[id];
+    }
+    cache = kept;
+    showFrame(frames.length - 1);
+  };
+  request.send();
+}
+sweepTimer = setInterval(draw, 50);
+draw();
+refresh();
+setInterval(refresh, 30000);
+</script>
+</html>
