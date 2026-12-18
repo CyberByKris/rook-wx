@@ -257,9 +257,7 @@ def script_data(value):
 
 
 def render_page():
-    import base64
     fields = {
-        "LOGO": base64.b64encode((ROOT / "docs/rook.png").read_bytes()).decode(),
         "CITY_MARKERS": script_data({m: city_markers(m) for m in RANGES}),
         "LOCATION": html.escape(CONFIG["location"]),
         "QUOTES": script_data(CONFIG["quotes"]),
