@@ -2,7 +2,13 @@
 
 A retired Raspberry Pi 4 and a first-generation iPad mini became a desktop weather radar for $0 in additional hardware. I built the original with AI assistance and tested it on a segmented home network. The Pi processes the images so older tablets can share the feed.
 
-Visual assets are intentionally excluded from this publication edition pending independent redistribution-rights confirmation. The live application displays measured public radar observations; its rotating sweep is decorative.
+## Dashboard preview
+
+![ROOK WeatherWatch dashboard showing the Bartlett regional precipitation display, weather observation, radar controls, legend, CyberByKris branding, and personal quote](docs/images/rook-wx-dashboard.png)
+
+*ROOK WeatherWatch — Raspberry Pi-hosted environmental monitoring with NOAA weather data integration, interactive radar visualization and browser-based display clients.*
+
+This authentic dashboard capture shows public weather data in the Bartlett regional context. Its timestamp identifies the displayed observation period; it is not a statement of current conditions. The live application displays measured public radar observations, while its rotating sweep is decorative.
 
 ## How it works
 
@@ -74,7 +80,7 @@ The original ran on a Pi 4 with 2 GB RAM and iOS 9.3.5 Safari. This configurable
 
 ## Credits
 
-Kris Boehm · CyberByKris. MIT license for the software. Third-party feeds retain their own terms. No live imagery or project artwork is bundled.
+Kris Boehm · CyberByKris. The MIT license applies to the software only. CyberByKris branding and the ROOK WX emblem are excluded from the MIT license grant; their provenance and authorized uses are recorded in the [ROOK WX Branding Notice](BRANDING.md). Third-party feeds retain their own terms.
 
 - [IEM NEXRAD mosaics](https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/) and [reflectivity palette](https://mesonet.agron.iastate.edu/GIS/rasters.php?rid=2)
 - [NWS observations](https://www.weather.gov/documentation/services-web-api) and [usage guidance](https://www.weather.gov/disclaimer)
